@@ -1,0 +1,17 @@
+version: "3.8"
+services:
+  nats:
+    image: nats:2
+    command: ["-js", "-sd", "/data"]
+    ports: ["4222:4222", "8222:8222"]
+  api:
+    build: ..
+    command: ["/app/api"]
+    environment: [NATS_URL=nats://nats:4222]
+    ports: ["8080:8080"]
+    depends_on: [nats]
+  worker:
+    build: ..
+    command: ["/app/worker"]
+    environment: [NATS_URL=nats://nats:4222]
+    depends_on: [nats]
